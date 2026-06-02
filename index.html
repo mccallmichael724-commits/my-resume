@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>张晨 | Growth Operator</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+    --bg:#0a0a0f;
+    --card:#12121a;
+    --muted:#1c1c2e;
+    --text:#e0e0e0;
+
+    --green:#00ff88;
+    --pink:#ff00ff;
+    --cyan:#00d4ff;
+
+    --border:#2a2a3a;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"JetBrains Mono", monospace;
+    overflow-x:hidden;
+    position:relative;
+}
+
+/* Scanlines */
+
+body::after{
+    content:"";
+    position:fixed;
+    inset:0;
+    background:
+    repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,.25) 2px,
+    rgba(0,0,0,.25) 4px
+    );
+    pointer-events:none;
+    z-index:999;
+}
+
+/* GRID */
+
+.grid-bg{
+    position:fixed;
+    inset:0;
+    background-image:
+    linear-gradient(rgba(0,255,136,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,136,.03) 1px, transparent 1px);
+    background-size:50px 50px;
+    z-index:-2;
+}
+
+/* glow */
+
+.glow-green{
+    box-shadow:
+    0 0 5px var(--green),
+    0 0 15px rgba(0,255,136,.5);
+}
+
+.glow-pink{
+    box-shadow:
+    0 0 5px var(--pink),
+    0 0 15px rgba(255,0,255,.5);
+}
+
+/* NAV */
+
+nav{
+    position:fixed;
+    width:100%;
+    top:0;
+    backdrop-filter:blur(20px);
+    background:rgba(10,10,15,.7);
+    border-bottom:1px solid var(--border);
+    z-index:100;
+}
+
+.nav-inner{
+    max-width:1200px;
+    margin:auto;
+    padding:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.logo{
+    font-family:Orbitron;
+    color:var(--green);
+    letter-spacing:4px;
+}
+
+nav ul{
+    display:flex;
+    gap:30px;
+    list-style:none;
+}
+
+nav a{
+    color:white;
+    text-decoration:none;
+    transition:.3s;
+}
+
+nav a:hover{
+    color:var(--green);
+}
+
+/* HERO */
+
+.hero{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:120px 20px;
+}
+
+.hero-inner{
+    max-width:1200px;
+    width:100%;
+    display:grid;
+    grid-template-columns:1.2fr .8fr;
+    gap:80px;
+}
+
+@media(max-width:900px){
+.hero-inner{
+grid-template-columns:1fr;
+}
+}
+
+.glitch{
+    position:relative;
+    font-family:Orbitron;
+    font-size:clamp(3rem,8vw,8rem);
+    font-weight:900;
+    text-transform:uppercase;
+    color:white;
+
+    animation:glitch 3s infinite;
+}
+
+.glitch::before,
+.glitch::after{
+    content:attr(data-text);
+    position:absolute;
+    left:0;
+    top:0;
+}
+
+.glitch::before{
+    color:var(--pink);
+    transform:translate(-2px,0);
+    opacity:.7;
+}
+
+.glitch::after{
+    color:var(--cyan);
+    transform:translate(2px,0);
+    opacity:.7;
+}
+
+@keyframes glitch{
+
+0%,100%{
+transform:none;
+}
+
+20%{
+transform:translate(-2px,2px);
+}
+
+40%{
+transform:translate(2px,-2px);
+}
+
+60%{
+transform:translate(-1px,1px);
+}
+
+80%{
+transform:translate(1px,-1px);
+}
+
+}
+
+.subtitle{
+    margin-top:20px;
+    font-size:20px;
+    color:var(--green);
+}
+
+.cursor{
+    animation:blink 1s infinite;
+}
+
+@keyframes blink{
+50%{
+opacity:0;
+}
+}
+
+.hero-desc{
+    margin-top:40px;
+    line-height:2;
+    color:#aaa;
+}
+
+.btns{
+    margin-top:40px;
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+}
+
+.btn{
+    text-decoration:none;
+    padding:15px 30px;
+    color:var(--green);
+    border:2px solid var(--green);
+
+    clip-path:polygon(
+    0 10px,
+    10px 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    10px 100%,
+    0 calc(100% - 10px)
+    );
+
+    transition:.3s;
+}
+
+.btn:hover{
+    background:var(--green);
+    color:black;
+    box-shadow:
+    0 0 10px var(--green),
+    0 0 30px var(--green);
+}
+
+/* HUD */
+
+.hud{
+    background:rgba(18,18,26,.8);
+    border:1px solid var(--green);
+
+    padding:30px;
+
+    clip-path:polygon(
+    0 15px,
+    15px 0,
+    calc(100% - 15px) 0,
+    100% 15px,
+    100% calc(100% - 15px),
+    calc(100% - 15px) 100%,
+    15px 100%,
+    0 calc(100% - 15px)
+    );
+
+    box-shadow:
+    0 0 10px rgba(0,255,136,.5);
+}
+
+.hud h3{
+    color:var(--green);
+    margin-bottom:20px;
+}
+
+.hud-item{
+    margin:18px 0;
+}
+
+section{
+    padding:120px 20px;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+}
+
+.section-title{
+    font-family:Orbitron;
+    font-size:48px;
+    margin-bottom:60px;
+    color:var(--green);
+}
+
+/* Cards */
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:30px;
+}
+
+.card{
+
+    background:var(--card);
+
+    border:1px solid var(--border);
+
+    padding:30px;
+
+    transition:.3s;
+
+    clip-path:polygon(
+    0 15px,
+    15px 0,
+    calc(100% - 15px) 0,
+    100% 15px,
+    100% calc(100% - 15px),
+    calc(100% - 15px) 100%,
+    15px 100%,
+    0 calc(100% - 15px)
+    );
+
+}
+
+.card:hover{
+    transform:translateY(-5px);
+    border-color:var(--green);
+
+    box-shadow:
+    0 0 10px var(--green),
+    0 0 30px rgba(0,255,136,.3);
+}
+
+.card h3{
+    color:var(--green);
+    margin-bottom:15px;
+}
+
+/* Terminal */
+
+.terminal{
+    background:black;
+    border:1px solid var(--green);
+
+    padding:40px;
+    margin-top:50px;
+
+    position:relative;
+}
+
+.terminal::before{
+    content:"● ● ●";
+    color:#ff5f57;
+    position:absolute;
+    left:20px;
+    top:10px;
+}
+
+.line{
+    margin:15px 0;
+}
+
+.prompt{
+    color:var(--green);
+}
+
+/* footer */
+
+footer{
+    text-align:center;
+    padding:40px;
+    border-top:1px solid var(--border);
+    color:#777;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="grid-bg"></div>
+
+<nav>
+<div class="nav-inner">
+<div class="logo">ZHANG.CHEN</div>
+
+<ul>
+<li><a href="#about">关于</a></li>
+<li><a href="#skills">技能</a></li>
+<li><a href="#project">项目</a></li>
+<li><a href="#contact">联系</a></li>
+</ul>
+
+</div>
+</nav>
+
+<section class="hero">
+
+<div class="hero-inner">
+
+<div>
+
+<h1 class="glitch" data-text="GROWTH OPERATOR">
+GROWTH OPERATOR
+</h1>
+
+<div class="subtitle">
+&gt; 大学生运营成长型人才
+<span class="cursor">_</span>
+</div>
+
+<p class="hero-desc">
+
+2026届市场运营专业毕业生，
+拥有2年校园运营经验。
+
+擅长用户增长、内容运营、
+活动策划、社群管理与AI工具应用。
+
+致力于通过数据驱动增长，
+构建高效运营体系。
+
+</p>
+
+<div class="btns">
+
+<a href="#project" class="btn">
+查看项目
+</a>
+
+<a href="#contact" class="btn">
+联系我
+</a>
+
+</div>
+
+</div>
+
+<div class="hud">
+
+<h3>SYSTEM PROFILE</h3>
+
+<div class="hud-item">
+ID：ZHANG_CHEN
+</div>
+
+<div class="hud-item">
+AGE：22
+</div>
+
+<div class="hud-item">
+ROLE：Growth Operator
+</div>
+
+<div class="hud-item">
+STATUS：ONLINE
+</div>
+
+<div class="hud-item">
+LOCATION：Shanghai
+</div>
+
+<div class="hud-item">
+AI SKILL：87%
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<section id="about">
+
+<div class="container">
+
+<h2 class="section-title">
+ABOUT.EXE
+</h2>
+
+<div class="card">
+
+我是张晨，一名拥有运营实践经验的应届毕业生。
+
+曾负责校园新媒体矩阵运营、社群增长和活动策划，
+累计触达用户超过10万+。
+
+熟练掌握：
+内容运营、用户增长、数据分析、
+AIGC工具应用与项目管理。
+
+</div>
+
+</div>
+
+</section>
+
+<section id="skills">
+
+<div class="container">
+
+<h2 class="section-title">
+SKILL TREE
+</h2>
+
+<div class="grid">
+
+<div class="card">
+<h3>内容运营</h3>
+<p>公众号、小红书、短视频账号运营。</p>
+</div>
+
+<div class="card">
+<h3>用户增长</h3>
+<p>裂变活动、社群运营、增长体系搭建。</p>
+</div>
+
+<div class="card">
+<h3>数据分析</h3>
+<p>Excel、SQL基础、运营数据复盘。</p>
+</div>
+
+<div class="card">
+<h3>AI应用</h3>
+<p>ChatGPT、Claude、Midjourney、Coze。</p>
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<section id="project">
+
+<div class="container">
+
+<h2 class="section-title">
+PROJECT.LOG
+</h2>
+
+<div class="grid">
+
+<div class="card">
+<h3>校园新媒体矩阵</h3>
+<p>
+运营公众号与短视频账号，
+累计曝光50万+。
+</p>
+</div>
+
+<div class="card">
+<h3>校园社群增长计划</h3>
+<p>
+搭建20+社群，
+实现3000+用户增长。
+</p>
+</div>
+
+<div class="card">
+<h3>AI运营实验室</h3>
+<p>
+利用AI提升内容生产效率300%。
+</p>
+</div>
+
+</div>
+
+<div class="terminal">
+
+<div class="line">
+<span class="prompt">></span>
+启动运营项目...
+</div>
+
+<div class="line">
+<span class="prompt">></span>
+用户增长 +328%
+</div>
+
+<div class="line">
+<span class="prompt">></span>
+活动转化率提升 46%
+</div>
+
+<div class="line">
+<span class="prompt">></span>
+AI内容生产效率提升 300%
+</div>
+
+<div class="line">
+<span class="prompt">></span>
+SYSTEM STATUS : SUCCESS
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<section id="contact">
+
+<div class="container">
+
+<h2 class="section-title">
+CONTACT.NET
+</h2>
+
+<div class="card">
+
+<p>邮箱：hello@example.com</p>
+
+<br>
+
+<p>微信：GrowthOperator</p>
+
+<br>
+
+<p>GitHub：github.com/example</p>
+
+<br>
+
+<p>期待与优秀团队一起创造增长价值。</p>
+
+</div>
+
+</div>
+
+</section>
+
+<footer>
+© 2026 ZHANG CHEN | CYBERPUNK PORTFOLIO
+</footer>
+
+</body>
+</html>
